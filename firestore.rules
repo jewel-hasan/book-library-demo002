@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'jewelhasan.eee@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'ownerId', 'accessionCode', 'titleBn', 'titleEn', 'authorBn', 'authorEn',
+          'category', 'shelfLocation', 'publicationYear', 'publisher', 'isbn',
+          'totalCopies', 'availableCopies', 'coverImage', 'coverTone', 'synopsis',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'accessionCode', 'titleBn', 'titleEn', 'authorBn', 'authorEn',
+          'category', 'shelfLocation', 'publicationYear', 'publisher', 'isbn',
+          'totalCopies', 'availableCopies', 'coverImage', 'coverTone', 'synopsis',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.accessionCode is string && data.accessionCode.size() >= 2 && data.accessionCode.size() <= 32
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 160
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 160
+        && data.authorBn is string && data.authorBn.size() >= 1 && data.authorBn.size() <= 120
+        && data.authorEn is string && data.authorEn.size() >= 1 && data.authorEn.size() <= 120
+        && data.category in ['Upanyas', 'Golpo', 'Kobita', 'Prabandha', 'Detective', 'Biography', 'Drama', 'Children']
+        && data.shelfLocation is string && data.shelfLocation.size() >= 1 && data.shelfLocation.size() <= 48
+        && data.publicationYear is int && data.publicationYear >= 1800 && data.publicationYear <= 2100
+        && data.publisher is string && data.publisher.size() >= 1 && data.publisher.size() <= 120
+        && data.isbn is string && data.isbn.size() <= 32
+        && data.totalCopies is int && data.totalCopies >= 1 && data.totalCopies <= 500
+        && data.availableCopies is int && data.availableCopies >= 0 && data.availableCopies <= data.totalCopies
+        && data.coverImage is string && data.coverImage.size() <= 240
+        && data.coverTone in ['terracotta', 'lapis', 'forest', 'ochre', 'charcoal']
+        && data.synopsis is string && data.synopsis.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll([
+          'ownerId', 'memberCode', 'fullName', 'fullNameBn', 'phone', 'email',
+          'neighborhood', 'membershipTier', 'status', 'maxLoans', 'joinedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'memberCode', 'fullName', 'fullNameBn', 'phone', 'email',
+          'neighborhood', 'membershipTier', 'status', 'maxLoans', 'joinedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.memberCode is string && data.memberCode.size() >= 2 && data.memberCode.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.fullNameBn is string && data.fullNameBn.size() <= 120
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 32
+        && data.email is string && data.email.size() <= 120
+        && data.neighborhood is string && data.neighborhood.size() >= 1 && data.neighborhood.size() <= 120
+        && data.membershipTier in ['Standard', 'Student', 'Patron']
+        && data.status in ['Active', 'Suspended']
+        && data.maxLoans is int && data.maxLoans >= 1 && data.maxLoans <= 20
+        && data.joinedAt is string && data.joinedAt.size() >= 4 && data.joinedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoan(data) {
+      return data.keys().hasAll([
+          'ownerId', 'bookId', 'bookTitleBn', 'bookTitleEn',
+          'memberId', 'memberName', 'memberCode', 'issuedAt', 'dueDate',
+          'returnedAt', 'status', 'fineAmount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'bookId', 'bookTitleBn', 'bookTitleEn',
+          'memberId', 'memberName', 'memberCode', 'issuedAt', 'dueDate',
+          'returnedAt', 'status', 'fineAmount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.bookId)
+        && data.bookTitleBn is string && data.bookTitleBn.size() >= 1 && data.bookTitleBn.size() <= 160
+        && data.bookTitleEn is string && data.bookTitleEn.size() >= 1 && data.bookTitleEn.size() <= 160
+        && isValidId(data.memberId)
+        && data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 120
+        && data.memberCode is string && data.memberCode.size() >= 2 && data.memberCode.size() <= 32
+        && data.issuedAt is string && data.issuedAt.size() >= 4 && data.issuedAt.size() <= 40
+        && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 40
+        && data.returnedAt is string && data.returnedAt.size() <= 40
+        && data.status in ['Active', 'Returned']
+        && data.fineAmount is number && data.fineAmount >= 0 && data.fineAmount <= 100000
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /books/{bookId} {
+      allow get: if isVerified() && isValidId(bookId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(bookId)
+        && isValidBook(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(bookId)
+        && isValidBook(incoming())
+        && (isAdmin() || existing().ownerId == request.auth.uid)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly(['availableCopies', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'accessionCode', 'titleBn', 'titleEn', 'authorBn', 'authorEn',
+            'category', 'shelfLocation', 'publicationYear', 'publisher', 'isbn',
+            'totalCopies', 'availableCopies', 'coverImage', 'coverTone', 'synopsis',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(bookId) && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    match /members/{memberId} {
+      allow get: if isVerified() && isValidId(memberId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(memberId)
+        && isValidMember(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(memberId)
+        && isValidMember(incoming())
+        && (isAdmin() || existing().ownerId == request.auth.uid)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'memberCode', 'fullName', 'fullNameBn', 'phone', 'email',
+            'neighborhood', 'membershipTier', 'status', 'maxLoans', 'joinedAt',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(memberId) && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    match /loans/{loanId} {
+      allow get: if isVerified() && isValidId(loanId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(loanId)
+        && isValidLoan(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'Active'
+        && incoming().returnedAt == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/books/$(incoming().bookId))
+        && exists(/databases/$(database)/documents/members/$(incoming().memberId))
+        && get(/databases/$(database)/documents/books/$(incoming().bookId)).data.ownerId == incoming().ownerId
+        && get(/databases/$(database)/documents/members/$(incoming().memberId)).data.ownerId == incoming().ownerId;
+      allow update: if isVerified()
+        && isValidId(loanId)
+        && isValidLoan(incoming())
+        && (isAdmin() || (existing().ownerId == request.auth.uid && existing().status != 'Returned'))
+        && incoming().ownerId == existing().ownerId
+        && incoming().bookId == existing().bookId
+        && incoming().memberId == existing().memberId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (incoming().status == 'Returned' && incoming().returnedAt.size() >= 4 && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'returnedAt', 'fineAmount', 'notes', 'updatedAt']))
+          || (incoming().status == 'Active' && incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'notes', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(loanId) && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+  }
+}

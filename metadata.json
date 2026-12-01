@@ -1,0 +1,8 @@
+{
+  "name": "Patabahar Granthagar",
+  "description": "A curatorial Bengali book collection, member registry, and circulation management system for local libraries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

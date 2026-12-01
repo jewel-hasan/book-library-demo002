@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "A Bengali or bilingual book record in the library catalog.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Librarian UID owning this library workspace."
+        },
+        "accessionCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "description": "Catalog accession identifier (e.g. BGL-0101)."
+        },
+        "titleBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Book title in Bengali script."
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Transliterated or English book title."
+        },
+        "authorBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Author name in Bengali script."
+        },
+        "authorEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Author name in English."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Upanyas",
+            "Golpo",
+            "Kobita",
+            "Prabandha",
+            "Detective",
+            "Biography",
+            "Drama",
+            "Children"
+          ],
+          "description": "Literary genre classification."
+        },
+        "shelfLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Physical almirah and shelf code."
+        },
+        "publicationYear": {
+          "type": "number",
+          "description": "Year of original or cataloged edition."
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Publishing house name."
+        },
+        "isbn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Optional ISBN or archival catalog number."
+        },
+        "totalCopies": {
+          "type": "number",
+          "description": "Total physical copies held by the library."
+        },
+        "availableCopies": {
+          "type": "number",
+          "description": "Copies currently available on shelf."
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional curated asset path for featured editions."
+        },
+        "coverTone": {
+          "type": "string",
+          "enum": ["terracotta", "lapis", "forest", "ochre", "charcoal"],
+          "description": "Cloth binding color tone for typographic covers."
+        },
+        "synopsis": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Brief curatorial summary of the book."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "accessionCode",
+        "titleBn",
+        "titleEn",
+        "authorBn",
+        "authorEn",
+        "category",
+        "shelfLocation",
+        "publicationYear",
+        "publisher",
+        "isbn",
+        "totalCopies",
+        "availableCopies",
+        "coverImage",
+        "coverTone",
+        "synopsis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Registered library reader and borrower profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fullNameBn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "membershipTier": {
+          "type": "string",
+          "enum": ["Standard", "Student", "Patron"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Suspended"]
+        },
+        "maxLoans": {
+          "type": "number"
+        },
+        "joinedAt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "memberCode",
+        "fullName",
+        "fullNameBn",
+        "phone",
+        "email",
+        "neighborhood",
+        "membershipTier",
+        "status",
+        "maxLoans",
+        "joinedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Book lending and return circulation transaction.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookTitleBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "bookTitleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "memberCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "issuedAt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "returnedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Returned"]
+        },
+        "fineAmount": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "bookId",
+        "bookTitleBn",
+        "bookTitleEn",
+        "memberId",
+        "memberName",
+        "memberCode",
+        "issuedAt",
+        "dueDate",
+        "returnedAt",
+        "status",
+        "fineAmount",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Library Bengali book catalog records scoped by ownerId."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Library member registry records scoped by ownerId."
+    },
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Book issue and return circulation records scoped by ownerId."
+    }
+  }
+}
